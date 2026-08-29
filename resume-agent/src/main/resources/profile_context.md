@@ -43,7 +43,6 @@ Technology Lead at LearningMate leading a distributed engineering team deliverin
 
 ## Family Context
 - Married, both spouses work remotely.
-- One son, currently an infant.
 - Current household support in India influences relocation planning.
 
 ## Target Roles

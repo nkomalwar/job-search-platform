@@ -262,7 +262,18 @@ pre-deployment hardening list (§5) plus optional further sources (Ashby/Workday
     swap them for a sanitized sample; declined — keep the real info. Only the child's name was
     removed (from all five copies, source included, so a re-copy can't reintroduce it). This was
     done by amending the initial commit + force-push, since the repo was one commit old with no
-    forks. See ROADMAP §Guardrails/Privacy.
+    forks. See ROADMAP §Guardrails/Privacy. Final state: the four **tracked** copies drop the
+    `One son…` line entirely (matching the user's own web-UI edit); the **gitignored**
+    `profiles/profile_context.md` keeps the line minus the name, so the agents still see the
+    relocation-relevant context.
+  - **Gotcha — the repo can now be edited from two places.** Mid-push the user hand-edited the
+    four files in the GitHub web UI (`5f1abb6`), which a force-push then clobbered. `git fetch`
+    before any force-push here, and prefer `--force-with-lease` (it caught the stale ref).
+  - **Gotcha — `git push` picks the wrong identity.** The global `credential.helper osxkeychain`
+    answers before any URL-scoped helper and returns `niteshkomalwar` → `403 Permission to
+    nkomalwar/… denied`. Push with the helper chain reset:
+    `git -c credential.helper= -c credential.https://github.com.helper='!gh auth git-credential'
+    push`, with `GH_TOKEN` sourced from `/Users/e24271/Personal/.envrc`.
   - `web/tsconfig.tsbuildinfo` was staged by the initial `git add -A` → added `*.tsbuildinfo`
     to `web/.gitignore`.
   - README gained a **Candidate profile** section documenting the
