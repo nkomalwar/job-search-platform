@@ -1,0 +1,169 @@
+# GraphQL read surface for the tracker, backing the M5 React SPA.
+#
+# Reads (queries) live here; writes (approve/edit/reject, stage transitions) are REST
+# endpoints on the same service — see the web/ controllers. This split keeps GraphQL as the
+# flexible read/query-composition layer the UI shapes its screens from, while mutations stay
+# simple, cacheable-to-reason-about REST actions.
+
+scalar Instant
+
+type Query {
+    "Jobs ranked by fit score (best first), paginated — backs the digest home and pipeline."
+    jobs(page: Int = 0, size: Int = 20): [Job!]!
+
+    "A single opportunity by its correlation key, with analysis + artifacts."
+    job(jobKey: String!): Job
+
+    "All artifacts currently awaiting human review — the review-cockpit queue."
+    pendingDrafts: [Artifact!]!
+
+    "Trace timeline for one opportunity — every agent step, oldest first."
+    agentRuns(jobKey: String!): [AgentRun!]!
+
+    "Recent agent runs across all agents — the activity feed."
+    recentRuns(limit: Int = 50): [AgentRun!]!
+
+    "Per-agent rollup: run count, token totals, latency, errors — the metrics panel."
+    agentMetrics: [AgentMetrics!]!
+
+    "Market-intelligence rollup across every posting the Market Intel agent has read — the Market screen."
+    marketIntel: MarketIntel!
+}
+
+type Job {
+    id: ID!
+    jobKey: String!
+    company: String!
+    title: String!
+    location: String
+    absoluteUrl: String
+    description: String
+    discoveredAt: Instant!
+    analysis: Analysis
+    "Pipeline stage = Kanban column."
+    stage: String!
+    artifacts: [Artifact!]!
+    "Recruiter / hiring-manager leads suggested by the Recruiter Intel agent, strongest first."
+    contacts: [Contact!]!
+    "Outreach message drafts suggested by the Networking agent (human reviews, personalizes, sends)."
+    outreach: [Outreach!]!
+}
+
+type Analysis {
+    resumeFitScore: Int!
+    seniorityFitScore: Int!
+    relocationLikelihood: Int!
+    overallScore: Int!
+    priority: String!
+    missingSkills: [String!]!
+    rationale: String
+}
+
+type Artifact {
+    id: ID!
+    kind: String!
+    version: Int!
+    content: String!
+    status: String!
+    updatedAt: Instant!
+}
+
+"A recruiter / hiring-manager outreach lead. Human-in-the-loop: a suggestion to verify and act on, never auto-contacted."
+type Contact {
+    id: ID!
+    name: String!
+    role: String
+    linkedinUrl: String
+    email: String
+    "The agent's confidence this is a useful, real lead (0-100)."
+    confidence: Int!
+    "Short note on how the lead was derived."
+    source: String
+}
+
+"A drafted outreach message. Human-in-the-loop: a draft to personalize and send, never auto-sent."
+type Outreach {
+    id: ID!
+    "Who the message is addressed to (matches a Contact name)."
+    contactName: String!
+    "Channel the draft is written for: LINKEDIN or EMAIL."
+    channel: String!
+    "Subject line for an email draft; null for a LinkedIn note."
+    subject: String
+    body: String!
+}
+
+"One unit of agent work — a node on the trace timeline / activity feed."
+type AgentRun {
+    id: ID!
+    jobKey: String!
+    agent: String!
+    phase: String!
+    status: String!
+    latencyMillis: Int!
+    model: String
+    promptTokens: Int
+    completionTokens: Int
+    totalTokens: Int!
+    detail: String
+    occurredAt: Instant!
+}
+
+"Per-agent rollup for the metrics panel."
+type AgentMetrics {
+    agent: String!
+    runs: Int!
+    promptTokens: Int!
+    completionTokens: Int!
+    totalTokens: Int!
+    totalLatencyMillis: Int!
+    avgLatencyMillis: Int!
+    errors: Int!
+}
+
+"""
+The market-intelligence aggregate — analytics across every posting the Market Intel agent has
+read. Candidate-agnostic: it describes the labour market, not any one opportunity.
+"""
+type MarketIntel {
+    "How many postings have a market signal (the sample size)."
+    totalPostings: Int!
+    "Most-demanded technologies, most-frequent first."
+    topTechnologies: [TechDemand!]!
+    "Count of postings per seniority band."
+    seniorityDistribution: [Count!]!
+    "Count of postings per remote policy."
+    remoteDistribution: [Count!]!
+    "Posting count per company (hiring velocity), busiest first."
+    hiringByCompany: [Count!]!
+    "Compensation stats across postings that stated a range."
+    compensation: CompensationStats!
+}
+
+"One technology and how many postings asked for it."
+type TechDemand {
+    technology: String!
+    count: Int!
+}
+
+"A generic label→count bucket (seniority band, remote policy, company)."
+type Count {
+    label: String!
+    count: Int!
+}
+
+"Compensation across postings that stated a range (others are ignored)."
+type CompensationStats {
+    "How many postings stated a range (the basis for the averages)."
+    postingsWithComp: Int!
+    "Lowest stated lower-bound seen."
+    minAnnual: Int
+    "Highest stated upper-bound seen."
+    maxAnnual: Int
+    "Average of stated lower bounds."
+    avgMinAnnual: Int
+    "Average of stated upper bounds."
+    avgMaxAnnual: Int
+    "The currency these figures are reported in (dominant currency seen)."
+    currency: String
+}

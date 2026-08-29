@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: discovery-agent
+  # Redis connection is only used under the `redis` profile (durable, multi-instance dedup).
+  # The default in-memory dedup never opens a connection, so these values lie dormant otherwise.
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    template:
+      observation-enabled: true   # stamp traceId/spanId into outbound record headers
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: true
+
+server:
+  port: 8081
+
+# Discovery configuration — the company board slugs to poll and how often.
+# Greenhouse board slug is the segment in boards.greenhouse.io/<slug>.
+discovery:
+  poll-cron: "0 0 */6 * * *"   # every 6 hours
+  dedup:
+    ttl: P30D   # (redis profile) how long a seen-signature lives before a dormant posting may re-publish
+  greenhouse:
+    base-url: https://boards-api.greenhouse.io/v1/boards
+    companies:
+      - stripe
+      - databricks
+      - figma
+  # Lever public postings API — the segment is jobs.lever.co/<slug>. Second discovery source;
+  # its BoardSource is a no-op until companies are listed here.
+  lever:
+    base-url: https://api.lever.co/v0/postings
+    companies:
+      - netflix
+      - plaid
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: 1.0   # sample everything in dev; dial down in prod
+
+logging:
+  pattern:
+    # Surface trace/span ids in every log line so a jobKey's flow is greppable across services.
+    level: "%5p [${spring.application.name},%X{traceId:-},%X{spanId:-}]"

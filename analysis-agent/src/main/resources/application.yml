@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: analysis-agent
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    template:
+      observation-enabled: true   # continue the trace onto jobs.analyzed
+    listener:
+      observation-enabled: true   # resume the incoming trace from jobs.discovered headers
+    consumer:
+      group-id: analysis-agent
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.nkomalwar.jobsearch.common.*
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+server:
+  port: 8082
+
+# Only jobs scoring at or above this cutoff are forwarded for resume drafting.
+analysis:
+  score-threshold: 70
+  # Candidate profile the LLM reasons against. Defaults to the classpath copy; point at the
+  # repo file for live dev, e.g. -Danalysis.profile-location=file:../profiles/profile_context.md
+  profile-location: classpath:profile_context.md
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: 1.0
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name},%X{traceId:-},%X{spanId:-}]"
+
+---
+# Local-LLM profile: activate with -Dspring.profiles.active=ollama (needs the js-ollama
+# container running and a model pulled). Selects SpringAiLlmAnalyst over the fake.
+spring:
+  config:
+    activate:
+      on-profile: ollama
+  ai:
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        options:
+          model: ${OLLAMA_MODEL:llama3.1:8b}
+          temperature: 0.2

@@ -1,0 +1,28 @@
+{
+  "jobs": [
+    {
+      "id": 101,
+      "title": "Principal Backend Engineer",
+      "updated_at": "2026-07-01T10:00:00-04:00",
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/101",
+      "location": { "name": "Dubai, UAE" },
+      "content": "&lt;p&gt;We are hiring a Principal Backend Engineer...&lt;/p&gt;"
+    },
+    {
+      "id": 102,
+      "title": "Engineering Manager, Platform",
+      "updated_at": "2026-07-02T09:30:00-04:00",
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/102",
+      "location": { "name": "Remote - EMEA" },
+      "content": "&lt;p&gt;Lead a platform team...&lt;/p&gt;"
+    },
+    {
+      "id": 103,
+      "title": "",
+      "updated_at": "2026-07-03T09:30:00-04:00",
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/103",
+      "location": { "name": "Remote" },
+      "content": "malformed - blank title, should be skipped"
+    }
+  ]
+}

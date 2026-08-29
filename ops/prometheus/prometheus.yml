@@ -1,0 +1,41 @@
+# Prometheus scrape config for the job-search platform.
+# Each Spring Boot service exposes metrics at /actuator/prometheus (Micrometer registry).
+# host.docker.internal lets the container reach services running on the host during dev.
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: discovery-agent
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8081"]
+
+  - job_name: analysis-agent
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8082"]
+
+  - job_name: resume-agent
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8083"]
+
+  - job_name: recruiter-agent
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8085"]
+
+  - job_name: networking-agent
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8086"]
+
+  - job_name: market-intel-agent
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8087"]
+
+  - job_name: tracker-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8084"]

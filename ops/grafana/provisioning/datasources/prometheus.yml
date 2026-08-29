@@ -1,0 +1,11 @@
+# Auto-provisions the Prometheus datasource so Grafana is usable the moment it boots.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus   # fixed uid so the provisioned dashboard can reference it directly
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: true

@@ -1,0 +1,31 @@
+target/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Node / web (M5)
+node_modules/
+dist/
+web/node_modules/
+web/dist/
+
+# Local env / secrets — LLM API keys live here, never commit
+.env
+*.local
+
+# Career Knowledge Base + candidate profile — real personal data, never commit
+# (this repo doubles as a public portfolio piece; keep career facts private)
+career/
+profiles/profile_context.md
+
+# OS
+.DS_Store
+
+# Local dev runtime state (pids, logs, truststore) from scripts/dev.sh
+.run/

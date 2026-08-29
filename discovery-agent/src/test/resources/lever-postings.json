@@ -1,0 +1,29 @@
+[
+  {
+    "id": "aaaa-1111",
+    "text": "Principal Software Engineer",
+    "hostedUrl": "https://jobs.lever.co/acme/aaaa-1111",
+    "descriptionPlain": "We are hiring a Principal Software Engineer...",
+    "description": "<p>We are hiring a Principal Software Engineer...</p>",
+    "createdAt": 1719835200000,
+    "categories": { "location": "Remote - Europe" }
+  },
+  {
+    "id": "bbbb-2222",
+    "text": "Engineering Manager, Infrastructure",
+    "hostedUrl": "https://jobs.lever.co/acme/bbbb-2222",
+    "descriptionPlain": "Lead an infrastructure team...",
+    "description": "<p>Lead an infrastructure team...</p>",
+    "createdAt": 1719921600000,
+    "categories": { "location": "Amsterdam, NL" }
+  },
+  {
+    "id": "cccc-3333",
+    "text": "",
+    "hostedUrl": "https://jobs.lever.co/acme/cccc-3333",
+    "descriptionPlain": "malformed - blank title, should be skipped",
+    "description": "malformed",
+    "createdAt": 1720008000000,
+    "categories": { "location": "Remote" }
+  }
+]

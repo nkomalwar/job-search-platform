@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: tracker-service
+  datasource:
+    url: ${JDBC_URL:jdbc:postgresql://localhost:5432/jobsearch}
+    username: ${JDBC_USER:jobsearch}
+    password: ${JDBC_PASSWORD:jobsearch}
+  jpa:
+    hibernate:
+      ddl-auto: validate   # schema is owned by Flyway, never by Hibernate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    template:
+      observation-enabled: true   # tracker also publishes agent.runs (via common telemetry)
+    listener:
+      observation-enabled: true   # resume the trace from each domain topic's headers
+    consumer:
+      group-id: tracker-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.nkomalwar.jobsearch.common.*
+  graphql:
+    graphiql:
+      enabled: true   # interactive query UI at /graphiql for dev
+
+server:
+  port: 8084
+
+# Daily digest tuning — which jobs surface as "worth your attention" and how many.
+tracker:
+  digest:
+    score-threshold: 70
+    max-jobs: 20
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: 1.0
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name},%X{traceId:-},%X{spanId:-}]"
